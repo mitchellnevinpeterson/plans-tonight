@@ -176,7 +176,7 @@
   }
 
   // Keep each stop short so four choices always fit the email service's 1,800-character limit.
-  function summary() {
+  function summary(compact = false) {
     const blocks = ['Plans tonight'];
     for (const key of steps) {
       const p = picks[key];
@@ -189,6 +189,12 @@
         continue;
       }
       const title = labels[key] + ' — ' + p.title;
+      // A list of venue links trips the form provider’s spam filter. Keep the
+      // guest's own words intact and include the full links in Copy and Share.
+      if (compact) {
+        blocks.push(title);
+        continue;
+      }
       const details = [title, p.description, p.hours, p.url, p.barUrl && p.barName + ' · ' + p.barUrl].filter(Boolean);
       const block = details.join('\n');
       if (block.length <= 410) blocks.push(block);
@@ -319,7 +325,7 @@
     sending = true;
     showDelivery();
     try {
-      const response = await delivery.send({ summary: text, email });
+      const response = await delivery.send({ summary: summary(!delivery.supportsCopy), email });
       if (!response || !response.ok) {
         failedPlan = text;
         copyFailed = false;
